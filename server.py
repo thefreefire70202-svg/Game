@@ -8,14 +8,14 @@ from fastapi.responses import HTMLResponse
 
 app = FastAPI()
 
-# === HTML/CSS/JS Frontend (Your Liquid Glass UI + WebSocket Logic) ===
+# === HTML/CSS/JS Frontend (Liquid Glass UI + Anti-Spam Logic) ===
 HTML_CONTENT = """
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Liquid Glass Tic Tac Toe</title>
+<title>LucidXO - Liquid Glass</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -182,6 +182,8 @@ input{
   text-transform: uppercase;
   text-align: center;
 }
+input:disabled { opacity: 0.5; }
+
 .btn{
   width:100%;
   height:54px;
@@ -197,7 +199,9 @@ input{
   transition: all 0.2s ease;
 }
 .btn:active{ transform: scale(0.96); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; background: rgba(30,30,40,0.5); border-color: rgba(255,255,255,0.1); }
 .btn.secondary{background:rgba(20,35,63,.45)}
+
 .room-code{
   text-align:center;
   font-size:36px;
@@ -234,7 +238,7 @@ input{
     <div class="room-card">
       <h2>Create Room</h2>
       <p>Generate a private room code and share it with your opponent.</p>
-      <button class="btn" onclick="createRoom()">Create New Room</button>
+      <button id="createBtn" class="btn" onclick="createRoom()">Create New Room</button>
       <div id="createdRoom"></div>
     </div>
 
@@ -242,7 +246,7 @@ input{
       <h2>Join Room</h2>
       <p>Enter the room code shared by your opponent.</p>
       <input id="roomInput" maxlength="4" placeholder="Enter 4-letter code">
-      <button class="btn" onclick="joinRoom()">Join Game</button>
+      <button id="joinBtn" class="btn" onclick="joinRoom()">Join Game</button>
     </div>
   </section>
 
@@ -284,6 +288,13 @@ const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 const wsUrl = `${protocol}//${window.location.host}/ws`;
 const ws = new WebSocket(wsUrl);
 
+// Heartbeat to keep Render server awake mid-game
+setInterval(() => {
+    if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "ping" }));
+    }
+}, 30000); 
+
 // --- GAME STATE ---
 let mySymbol = "";
 let currentTurn = "";
@@ -296,7 +307,6 @@ const boardEl = document.getElementById("board");
 const gameStatus = document.getElementById("gameStatus");
 let cells = [];
 
-// Initialize Board UI
 function initBoard() {
   boardEl.innerHTML = "";
   cells = [];
@@ -310,7 +320,6 @@ function initBoard() {
 }
 initBoard();
 
-// --- UI ROUTING ---
 function showRooms(){
   document.getElementById("gamePage").style.display="none";
   document.getElementById("roomPage").style.display="block";
@@ -322,18 +331,23 @@ function showGame(){
 
 // --- ACTIONS ---
 function createRoom(){ 
+  // Disable buttons so user cannot join their own room or spam create
+  document.getElementById("createBtn").disabled = true;
+  document.getElementById("joinBtn").disabled = true;
+  document.getElementById("roomInput").disabled = true;
   ws.send(JSON.stringify({ action: "create" })); 
 }
 
 function joinRoom(){
   const code = document.getElementById("roomInput").value.trim().toUpperCase();
   if(code.length > 0) {
+    document.getElementById("joinBtn").disabled = true;
+    document.getElementById("createBtn").disabled = true;
     ws.send(JSON.stringify({ action: "join", room: code }));
   }
 }
 
 function makeMove(index){
-  // Check if cell is empty, game is active, and it is our turn
   if (isGameActive && currentTurn === mySymbol && !cells[index].hasChildNodes()) {
     ws.send(JSON.stringify({ action: "move", cell: index }));
   }
@@ -344,7 +358,7 @@ function restartGame(){
 }
 
 function leaveGame(){
-  location.reload(); // Quick way to disconnect and reset state
+  location.reload(); 
 }
 
 // --- SERVER MESSAGE HANDLING ---
@@ -352,9 +366,11 @@ ws.onmessage = (event) => {
   const data = JSON.parse(event.data);
 
   if (data.type === "room_created") {
+    document.getElementById("createBtn").style.display = "none";
     document.getElementById("createdRoom").innerHTML = `
       <div class="room-code">${data.room}</div>
-      <p style="text-align:center;margin:0;color:#ce78ff;">Waiting for opponent to join...</p>
+      <p style="text-align:center;margin:0;color:#ce78ff;margin-bottom:15px;">Waiting for opponent to join...</p>
+      <button class="btn secondary" onclick="leaveGame()" style="height:45px; font-size:14px;">Cancel Room</button>
     `;
     mySymbol = data.symbol;
   } 
@@ -364,7 +380,6 @@ ws.onmessage = (event) => {
     currentTurn = data.turn;
     isGameActive = true;
     
-    // Set UI symbols
     const youMark = document.getElementById("youSymbolMark");
     const oppMark = document.getElementById("opponentSymbolMark");
     
@@ -406,7 +421,6 @@ ws.onmessage = (event) => {
           opponentWins++;
           document.getElementById("opponentScore").textContent = opponentWins;
         }
-        // Highlight winning cells
         data.combo.forEach(idx => cells[idx].classList.add("win"));
       }
       document.getElementById("restartBtn").style.display = "block";
@@ -427,6 +441,9 @@ ws.onmessage = (event) => {
   
   else if (data.type === "error") { 
     alert(data.message); 
+    // Re-enable buttons if they failed to join a room
+    document.getElementById("joinBtn").disabled = false;
+    document.getElementById("createBtn").disabled = false;
   } 
   
   else if (data.type === "opponent_left") {
@@ -438,11 +455,11 @@ ws.onmessage = (event) => {
 function updateStatusText() {
   if (currentTurn === mySymbol) {
     gameStatus.textContent = "Your Turn";
-    gameStatus.style.color = "#42aaff"; // Blue
+    gameStatus.style.color = "#42aaff"; 
     gameStatus.style.textShadow = "0 0 10px rgba(66, 170, 255, 0.4)";
   } else {
     gameStatus.textContent = "Opponent's Turn";
-    gameStatus.style.color = "#c36cff"; // Purple
+    gameStatus.style.color = "#c36cff"; 
     gameStatus.style.textShadow = "0 0 10px rgba(195, 108, 255, 0.4)";
   }
 }
@@ -495,58 +512,102 @@ async def websocket_endpoint(websocket: WebSocket):
             req = await websocket.receive_json()
             action = req.get("action")
 
+            if action == "ping":
+                continue # Keep connection alive
+
             if action == "create":
+                if current_room:
+                    await websocket.send_json({"type": "error", "message": "You are already in a room."})
+                    continue
+                
                 code = generate_room_code()
                 current_room = code
                 player_symbol = "X"
                 rooms[code] = {
                     "players": [{"ws": websocket, "symbol": "X"}],
                     "board": [None] * 9,
-                    "turn": "X"
+                    "turn": "X",
+                    "game_active": False # Don't allow moves until P2 joins
                 }
                 await websocket.send_json({"type": "room_created", "room": code, "symbol": "X"})
 
             elif action == "join":
+                if current_room:
+                    await websocket.send_json({"type": "error", "message": "You are already in a room."})
+                    continue
+
                 code = req.get("room", "").upper()
-                if code in rooms and len(rooms[code]["players"]) == 1:
-                    current_room = code
-                    player_symbol = "O"
-                    rooms[code]["players"].append({"ws": websocket, "symbol": "O"})
-                    
-                    p1_ws = rooms[code]["players"][0]["ws"]
-                    await p1_ws.send_json({"type": "start", "turn": "X", "symbol": "X", "room": code})
-                    await websocket.send_json({"type": "start", "turn": "X", "symbol": "O", "room": code})
-                else:
-                    await websocket.send_json({"type": "error", "message": "Room full or not found."})
+                if code not in rooms:
+                    await websocket.send_json({"type": "error", "message": "Room not found."})
+                    continue
+                
+                room = rooms[code]
+                if len(room["players"]) >= 2:
+                    await websocket.send_json({"type": "error", "message": "Room is full."})
+                    continue
+                
+                # Double-check this exact connection isn't somehow joining its own room
+                if any(p["ws"] == websocket for p in room["players"]):
+                    await websocket.send_json({"type": "error", "message": "You are already in this room!"})
+                    continue
+
+                current_room = code
+                player_symbol = "O"
+                room["players"].append({"ws": websocket, "symbol": "O"})
+                room["game_active"] = True
+                
+                p1_ws = room["players"][0]["ws"]
+                await p1_ws.send_json({"type": "start", "turn": "X", "symbol": "X", "room": code})
+                await websocket.send_json({"type": "start", "turn": "X", "symbol": "O", "room": code})
 
             elif action == "move":
-                if not current_room: continue
-                cell = req.get("cell")
-                room = rooms.get(current_room)
-                if room and room["turn"] == player_symbol and room["board"][cell] is None:
-                    room["board"][cell] = player_symbol
-                    winner, combo = check_win(room["board"])
-                    next_turn = "O" if player_symbol == "X" else "X"
-                    room["turn"] = next_turn
+                if not current_room or current_room not in rooms: 
+                    continue
+                
+                room = rooms[current_room]
+                
+                # Prevent any moves if game is not active (e.g. waiting for P2 or game over)
+                if not room.get("game_active"):
+                    continue
 
-                    for p in room["players"]:
-                        await p["ws"].send_json({
-                            "type": "update", "board": room["board"],
-                            "turn": next_turn, "winner": winner, "combo": combo
-                        })
+                cell = req.get("cell")
+                # Strict type-checking to prevent server crashing from bad Index
+                if isinstance(cell, int) and 0 <= cell <= 8:
+                    if room["turn"] == player_symbol and room["board"][cell] is None:
+                        room["board"][cell] = player_symbol
+                        winner, combo = check_win(room["board"])
+                        
+                        if winner:
+                            room["game_active"] = False # Lock the board
+
+                        next_turn = "O" if player_symbol == "X" else "X"
+                        room["turn"] = next_turn
+
+                        for p in room["players"]:
+                            await p["ws"].send_json({
+                                "type": "update", "board": room["board"],
+                                "turn": next_turn, "winner": winner, "combo": combo
+                            })
 
             elif action == "restart":
-                if not current_room: continue
-                room = rooms.get(current_room)
-                if room:
+                if not current_room or current_room not in rooms: 
+                    continue
+                
+                room = rooms[current_room]
+                # Only restart if the game is over
+                if not room.get("game_active"):
                     room["board"] = [None] * 9
                     room["turn"] = "X"
+                    room["game_active"] = True
                     for p in room["players"]:
                         await p["ws"].send_json({"type": "restart", "board": room["board"], "turn": "X"})
 
     except WebSocketDisconnect:
         pass
+    except Exception as e:
+        print(f"Error handling socket: {e}")
     finally:
+        # Secure cleanup when someone disconnects
         if current_room and current_room in rooms:
             room = rooms[current_room]
             for p in room["players"]:
