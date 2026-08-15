@@ -3,6 +3,10 @@ import random
 import string
 from fastapi import WebSocket, WebSocketDisconnect
 
+GAME_NAME = "Connect 4"
+GAME_TYPE = "multiplayer"
+GAME_LOGO = "🔴🟡"
+
 HTML_CONTENT = """
 <!DOCTYPE html>
 <html lang="en">
@@ -120,22 +124,18 @@ function updateStatus() { document.getElementById("gameStatus").textContent = cu
 rooms = {}
 
 def check_win(board):
-    # Check horizontal
     for r in range(6):
         for c in range(4):
             i = r*7 + c
             if board[i] and board[i] == board[i+1] == board[i+2] == board[i+3]: return board[i], [i, i+1, i+2, i+3]
-    # Check vertical
     for r in range(3):
         for c in range(7):
             i = r*7 + c
             if board[i] and board[i] == board[i+7] == board[i+14] == board[i+21]: return board[i], [i, i+7, i+14, i+21]
-    # Check diagonal right
     for r in range(3):
         for c in range(4):
             i = r*7 + c
             if board[i] and board[i] == board[i+8] == board[i+16] == board[i+24]: return board[i], [i, i+8, i+16, i+24]
-    # Check diagonal left
     for r in range(3):
         for c in range(3, 7):
             i = r*7 + c
@@ -163,7 +163,7 @@ async def handle_websocket(websocket: WebSocket):
                 if current_room: continue
                 code = ''.join(random.choices(string.ascii_uppercase, k=4))
                 current_room = code
-                player_symbol = "R" # Red goes first
+                player_symbol = "R" 
                 rooms[code] = {"players": [{"ws": websocket, "symbol": "R"}], "board": [None] * 42, "turn": "R", "game_active": False}
                 await websocket.send_json({"type": "room_created", "room": code, "symbol": "R"})
 
@@ -172,7 +172,7 @@ async def handle_websocket(websocket: WebSocket):
                 code = req.get("room", "").upper()
                 if code in rooms and len(rooms[code]["players"]) == 1:
                     current_room = code
-                    player_symbol = "Y" # Yellow goes second
+                    player_symbol = "Y" 
                     rooms[code]["players"].append({"ws": websocket, "symbol": "Y"})
                     rooms[code]["game_active"] = True
                     await rooms[code]["players"][0]["ws"].send_json({"type": "start", "turn": "R", "symbol": "R", "room": code})
