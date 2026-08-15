@@ -3,6 +3,10 @@ import random
 import string
 from fastapi import WebSocket, WebSocketDisconnect
 
+GAME_NAME = "Tic Tac Toe"
+GAME_TYPE = "multiplayer"
+GAME_LOGO = "❌⭕"
+
 HTML_CONTENT = """
 <!DOCTYPE html>
 <html lang="en">
@@ -11,13 +15,12 @@ HTML_CONTENT = """
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LucidXO - Tic Tac Toe</title>
 <style>
-/* ... (PASTE ALL YOUR PREVIOUS CSS HERE EXACTLY AS IT WAS) ... */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#030914;--blue:#42aaff;--purple:#c36cff;--text:#eaf5ff;--line:rgba(130,190,255,.34);}
 body{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px;color:var(--text);font-family:Inter,sans-serif;background:radial-gradient(circle at 18% 15%,rgba(0,120,255,.18),transparent 32%),radial-gradient(circle at 85% 85%,rgba(160,50,255,.18),transparent 34%),var(--bg);}
 .app{width:min(520px,100%);min-height:760px;position:relative;overflow:hidden;padding:34px 28px 40px;border:1px solid rgba(180,220,255,.35);border-radius:34px;background:linear-gradient(135deg,rgba(35,65,110,.30),rgba(10,18,45,.48));box-shadow:inset 0 0 35px rgba(100,170,255,.08),0 0 55px rgba(50,120,255,.12);backdrop-filter:blur(24px);}
 .top-space{height:125px}
-.status{width:min(390px,90%);margin:0 auto 42px;height:66px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(130,190,255,.42);border-radius:34px;background:rgba(20,39,73,.38);box-shadow:inset 0 0 18px rgba(70,150,255,.12);font-size:22px;font-weight:650;}
+.status{width:min(390px,90%);margin:0 auto 20px;height:66px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(130,190,255,.42);border-radius:34px;background:rgba(20,39,73,.38);box-shadow:inset 0 0 18px rgba(70,150,255,.12);font-size:22px;font-weight:650;}
 .players{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;}
 .player{width:128px;min-height:170px;padding:18px 10px;text-align:center;border-radius:26px;background:rgba(20,38,67,.42);border:1px solid var(--line);box-shadow:inset 0 0 18px rgba(90,160,255,.10);}
 .player.opponent{border-color:rgba(205,120,255,.38)}
@@ -42,6 +45,7 @@ input{width:100%;height:54px;border:1px solid rgba(150,205,255,.3);border-radius
 .btn:disabled{opacity:0.5;pointer-events:none;}
 .room-code{text-align:center;font-size:36px;letter-spacing:7px;margin:14px 0;color:#42aaff;}
 .back{display:block;text-align:center;margin:28px auto 0;color:#9fcaff;cursor:pointer;text-decoration:none;}
+.toast { text-align:center; color: #ffeb3b; font-weight: bold; margin-bottom: 10px; font-size: 18px; text-shadow: 0 0 10px rgba(255,235,59,0.5); }
 </style>
 </head>
 <body>
@@ -63,9 +67,10 @@ input{width:100%;height:54px;border:1px solid rgba(150,205,255,.3);border-radius
   </section>
 
   <section id="gamePage">
-    <div class="top-space" style="height: 40px; margin-bottom: 20px; text-align: center; color: #9eb7d6; font-weight: bold; letter-spacing: 2px;">
+    <div class="top-space" style="height: 20px; margin-bottom: 10px; text-align: center; color: #9eb7d6; font-weight: bold; letter-spacing: 2px;">
       ROOM: <span id="gameRoomCodeDisplay" style="color: #fff;">----</span>
     </div>
+    <div id="toastMessage" class="toast"></div>
     <div class="status" id="gameStatus">Waiting...</div>
     <div class="players">
       <div class="player">
@@ -87,11 +92,7 @@ input{width:100%;height:54px;border:1px solid rgba(150,205,255,.3);border-radius
   </section>
 </main>
 <script>
-// IMPORTANT UPDATE: Note the '/ws/tictactoe' route
-const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-const wsUrl = `${protocol}//${window.location.host}/ws/tictactoe`;
-const ws = new WebSocket(wsUrl);
-
+const ws = new WebSocket(`${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/tictactoe`);
 setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ action: "ping" })); }, 30000); 
 
 let mySymbol = "", currentTurn = "", isGameActive = false, myWins = 0, opponentWins = 0, cells = [];
@@ -120,11 +121,15 @@ ws.onmessage = (event) => {
   } 
   else if (data.type === "start") {
     mySymbol = data.symbol; currentTurn = data.turn; isGameActive = true;
-    document.getElementById("youSymbolMark").textContent = mySymbol;
+    document.getElementById("youSymbolMark").textContent = mySymbol==="X"?"×":"○";
     document.getElementById("youSymbolMark").className = `symbol ${mySymbol.toLowerCase()}`;
-    document.getElementById("opponentSymbolMark").textContent = mySymbol==="X"?"O":"X";
+    document.getElementById("opponentSymbolMark").textContent = mySymbol==="X"?"○":"×";
     document.getElementById("opponentSymbolMark").className = `symbol ${mySymbol==="X"?"o":"x"}`;
     document.getElementById("gameRoomCodeDisplay").textContent = data.room;
+    
+    const toast = document.getElementById("toastMessage");
+    if(data.msg) { toast.textContent = data.msg; setTimeout(() => toast.textContent="", 4000); }
+    
     document.getElementById("roomPage").style.display="none"; document.getElementById("gamePage").style.display="block";
     initBoard(); updateStatusText();
   } 
@@ -132,7 +137,7 @@ ws.onmessage = (event) => {
     currentTurn = data.turn;
     data.board.forEach((val, i) => {
       if (val && !cells[i].hasChildNodes()) {
-        const s = document.createElement("div"); s.className = "symbol " + val.toLowerCase(); s.textContent = val;
+        const s = document.createElement("div"); s.className = "symbol " + val.toLowerCase(); s.textContent = val==="X"?"×":"○";
         cells[i].appendChild(s);
       }
     });
@@ -196,11 +201,20 @@ async def handle_websocket(websocket: WebSocket):
                 code = req.get("room", "").upper()
                 if code in rooms and len(rooms[code]["players"]) == 1:
                     current_room = code
-                    player_symbol = "O"
-                    rooms[code]["players"].append({"ws": websocket, "symbol": "O"})
+                    
+                    if random.choice([True, False]):
+                        player_symbol = "O"
+                        rooms[code]["players"].append({"ws": websocket, "symbol": "O"})
+                        await rooms[code]["players"][0]["ws"].send_json({"type": "start", "turn": "X", "symbol": "X", "room": code, "msg": "Coin Toss: You go first!"})
+                        await websocket.send_json({"type": "start", "turn": "X", "symbol": "O", "room": code, "msg": "Coin Toss: Opponent goes first!"})
+                    else:
+                        player_symbol = "X"
+                        rooms[code]["players"][0]["symbol"] = "O"
+                        rooms[code]["players"].append({"ws": websocket, "symbol": "X"})
+                        await rooms[code]["players"][0]["ws"].send_json({"type": "start", "turn": "X", "symbol": "O", "room": code, "msg": "Coin Toss: Opponent goes first!"})
+                        await websocket.send_json({"type": "start", "turn": "X", "symbol": "X", "room": code, "msg": "Coin Toss: You go first!"})
+                    
                     rooms[code]["game_active"] = True
-                    await rooms[code]["players"][0]["ws"].send_json({"type": "start", "turn": "X", "symbol": "X", "room": code})
-                    await websocket.send_json({"type": "start", "turn": "X", "symbol": "O", "room": code})
                 else:
                     await websocket.send_json({"type": "error", "message": "Room full or invalid."})
 
