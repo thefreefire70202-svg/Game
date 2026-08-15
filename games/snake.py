@@ -47,7 +47,7 @@ function resetGame() {
   placeApple();
   if(gameLoop) clearInterval(gameLoop);
   gameActive = true;
-  gameLoop = setInterval(drawGame, 100);
+  gameLoop = setInterval(drawGame, 150);
 }
 
 function placeApple() {
