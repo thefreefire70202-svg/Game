@@ -17,7 +17,7 @@ HTML_CONTENT = """
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px;color:#eaf5ff;font-family:Inter,sans-serif;background:radial-gradient(circle at 18% 15%,rgba(0,120,255,.18),transparent 32%),radial-gradient(circle at 85% 85%,rgba(160,50,255,.18),transparent 34%),#030914;}
-.app{width:min(520px,100%);min-height:600px;padding:34px;border:1px solid rgba(180,220,255,.35);border-radius:34px;background:linear-gradient(135deg,rgba(35,65,110,.30),rgba(10,18,45,.48));backdrop-filter:blur(24px);}
+.app{width:min(520px,100%);min-height:600px;padding:34px;border:1px solid rgba(180,220,255,.35);border-radius:34px;background:linear-gradient(135deg,rgba(35,65,110,.30),rgba(10,18,45,.48));backdrop-filter:blur(24px); display:flex; flex-direction:column;}
 .status{width:100%;height:66px;display:flex;align-items:center;justify-content:center;border-radius:34px;background:rgba(20,39,73,.38);font-size:22px;font-weight:650;margin-bottom:30px;}
 .weapons{display:flex;justify-content:space-between;gap:15px;margin-bottom:30px;}
 .weapon{flex:1;aspect-ratio:1;border-radius:24px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);font-size:50px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;}
@@ -25,7 +25,7 @@ body{min-height:100vh;display:flex;justify-content:center;align-items:center;pad
 .weapon:active{transform:scale(0.95);}
 .weapon.selected{background:rgba(66,170,255,0.3);border-color:#42aaff;box-shadow:0 0 20px rgba(66,170,255,0.4);}
 .arena{display:flex;justify-content:space-around;align-items:center;font-size:60px;min-height:150px;background:rgba(0,0,0,0.2);border-radius:20px;margin-bottom:20px;}
-#gamePage{display:none;}
+#gamePage{display:none; flex:1;} section{flex:1;}
 .room-card{padding:24px;margin-bottom:18px;border-radius:28px;background:rgba(15,31,59,.42);border:1px solid rgba(140,200,255,.3);}
 input, .btn{width:100%;height:54px;border-radius:16px;font-size:16px;margin-top:10px;}
 input{background:rgba(0,0,0,.5);color:white;text-align:center;border:1px solid rgba(255,255,255,.2);}
@@ -55,6 +55,21 @@ input{background:rgba(0,0,0,.5);color:white;text-align:center;border:1px solid r
     </div>
     <button id="restartBtn" class="btn" style="display:none;" onclick="ws.send(JSON.stringify({action:'restart'}))">Play Again</button>
   </section>
+
+  <!-- ADSTERRA BANNER -->
+  <div style="margin-top: 25px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
+      <script>
+        atOptions = {
+          'key' : '984b718454fd5915707cd8199344d0e0',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+  </div>
+
 </main>
 <script>
 const ws = new WebSocket(`${window.location.protocol==="https:"?"wss:":"ws:"}//${window.location.host}/ws/rock_paper_scissors`);
