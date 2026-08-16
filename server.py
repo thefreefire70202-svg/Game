@@ -95,6 +95,21 @@ def generate_lobby_html():
         
         <h2>🎯 Solo Games</h2>
         {build_grid(solo_games)}
+        
+        <!-- ADSTERRA BANNER -->
+        <div style="margin-top: 40px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
+            <script>
+              atOptions = {{
+                'key' : '984b718454fd5915707cd8199344d0e0',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {{}}
+              }};
+            </script>
+            <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+        </div>
+        
       </div>
     </body>
     </html>
@@ -114,4 +129,5 @@ for game in loaded_games:
         app.add_api_websocket_route(f"/ws/{game['id']}", endpoint=game['ws_handler'])
 
 if __name__ == "__main__":
+    print(f"[*] Loaded games: {[g['name'] for g in loaded_games]}")
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
