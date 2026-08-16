@@ -33,6 +33,20 @@ p { color: #9eb7d6; margin-bottom: 20px; }
   <button class="btn" onclick="startGame()">Restart Game</button>
   <a href="/" class="back-link">← Arcade Lobby</a>
 
+  <!-- ADSTERRA BANNER -->
+  <div style="margin-top: 25px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
+      <script>
+        atOptions = {
+          'key' : '984b718454fd5915707cd8199344d0e0',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+  </div>
+
 <script>
 const emojis = ['🚀','👽','👾','🤖','⚡','🔥','💎','🎲'];
 let cards = [], flippedCards = [], moves = 0, matches = 0;
