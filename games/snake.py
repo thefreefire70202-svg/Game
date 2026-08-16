@@ -31,7 +31,20 @@ canvas { background: rgba(0,0,0,0.5); border-radius: 12px; box-shadow: inset 0 0
   </div>
   <button class="btn" onclick="resetGame()">Restart Game</button>
   <a href="/" class="back-link">← Arcade Lobby</a>
-  <p style="margin-top:15px;color:rgba(255,255,255,0.4);font-size:12px;">Swipe on mobile or use arrow keys.</p>
+
+  <!-- ADSTERRA BANNER -->
+  <div style="margin-top: 25px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
+      <script>
+        atOptions = {
+          'key' : '984b718454fd5915707cd8199344d0e0',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+  </div>
 
 <script>
 const canvas = document.getElementById("gameCanvas");
