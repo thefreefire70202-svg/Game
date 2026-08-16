@@ -18,7 +18,7 @@ HTML_CONTENT = """
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#030914;--blue:#42aaff;--purple:#c36cff;--text:#eaf5ff;--line:rgba(130,190,255,.34);}
 body{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px;color:var(--text);font-family:Inter,sans-serif;background:radial-gradient(circle at 18% 15%,rgba(0,120,255,.18),transparent 32%),radial-gradient(circle at 85% 85%,rgba(160,50,255,.18),transparent 34%),var(--bg);}
-.app{width:min(520px,100%);min-height:760px;position:relative;overflow:hidden;padding:34px 28px 40px;border:1px solid rgba(180,220,255,.35);border-radius:34px;background:linear-gradient(135deg,rgba(35,65,110,.30),rgba(10,18,45,.48));box-shadow:inset 0 0 35px rgba(100,170,255,.08),0 0 55px rgba(50,120,255,.12);backdrop-filter:blur(24px);}
+.app{width:min(520px,100%);min-height:760px;position:relative;overflow:hidden;padding:34px 28px 40px;border:1px solid rgba(180,220,255,.35);border-radius:34px;background:linear-gradient(135deg,rgba(35,65,110,.30),rgba(10,18,45,.48));box-shadow:inset 0 0 35px rgba(100,170,255,.08),0 0 55px rgba(50,120,255,.12);backdrop-filter:blur(24px); display:flex; flex-direction:column;}
 .top-space{height:125px}
 .status{width:min(390px,90%);margin:0 auto 20px;height:66px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(130,190,255,.42);border-radius:34px;background:rgba(20,39,73,.38);box-shadow:inset 0 0 18px rgba(70,150,255,.12);font-size:22px;font-weight:650;}
 .players{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;}
@@ -35,7 +35,7 @@ body{min-height:100vh;display:flex;justify-content:center;align-items:center;pad
 .cell:nth-child(3n){border-right:0} .cell:nth-child(n+7){border-bottom:0}
 .cell.win{background:rgba(76, 175, 80, 0.25); box-shadow: inset 0 0 20px rgba(76, 175, 80, 0.4);}
 .cell .symbol{font-size:70px}
-#gamePage { display: none; } .room-page{ display:block; }
+#gamePage { display: none; flex:1;} .room-page{ display:block; flex:1;}
 .page-title{text-align:center;font-size:34px;font-weight:700;margin:30px 0 8px;}
 .page-subtitle{text-align:center;color:#9eb7d6;margin-bottom:34px;}
 .room-card{padding:24px;margin:0 auto 18px;width:min(410px,100%);border-radius:28px;background:rgba(15,31,59,.42);border:1px solid rgba(140,200,255,.3);}
@@ -90,6 +90,20 @@ input{width:100%;height:54px;border:1px solid rgba(150,205,255,.3);border-radius
     <button id="restartBtn" class="btn" style="display:none; margin-top:28px;" onclick="restartGame()">Play Again</button>
     <a href="/tictactoe" class="back" id="leaveBtn">← Leave Room</a>
   </section>
+
+  <!-- ADSTERRA BANNER -->
+  <div style="margin-top: 25px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
+      <script>
+        atOptions = {
+          'key' : '984b718454fd5915707cd8199344d0e0',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+  </div>
 </main>
 <script>
 const ws = new WebSocket(`${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/tictactoe`);
