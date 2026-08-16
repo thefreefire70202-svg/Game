@@ -18,7 +18,7 @@ HTML_CONTENT = """
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#030914;--red:#ff4d6d;--yellow:#ffea00;--text:#eaf5ff;}
 body{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px;color:var(--text);font-family:Inter,sans-serif;background:radial-gradient(circle at 18% 15%,rgba(255,50,100,.15),transparent 32%),radial-gradient(circle at 85% 85%,rgba(255,200,0,.15),transparent 34%),var(--bg);}
-.app{width:min(560px,100%);min-height:760px;padding:24px;border:1px solid rgba(255,100,100,.2);border-radius:34px;background:linear-gradient(135deg,rgba(50,20,30,.3),rgba(20,10,15,.5));backdrop-filter:blur(24px);}
+.app{width:min(560px,100%);min-height:760px;padding:24px;border:1px solid rgba(255,100,100,.2);border-radius:34px;background:linear-gradient(135deg,rgba(50,20,30,.3),rgba(20,10,15,.5));backdrop-filter:blur(24px); display:flex; flex-direction:column;}
 .status{width:100%;height:60px;display:flex;align-items:center;justify-content:center;border-radius:20px;background:rgba(255,255,255,.05);font-size:22px;font-weight:650;margin-bottom:20px;}
 .board{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;background:rgba(20,40,80,.6);padding:12px;border-radius:24px;border:2px solid rgba(100,150,255,.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);}
 .cell{aspect-ratio:1;border-radius:50%;background:rgba(5,10,20,.8);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 4px 8px rgba(0,0,0,0.5);}
@@ -28,7 +28,7 @@ body{min-height:100vh;display:flex;justify-content:center;align-items:center;pad
 .red{background:radial-gradient(circle at 30% 30%, #ff8fa3, var(--red)); box-shadow: 0 0 15px rgba(255,77,109,0.5);}
 .yellow{background:radial-gradient(circle at 30% 30%, #fff380, var(--yellow)); box-shadow: 0 0 15px rgba(255,234,0,0.5);}
 .cell.win .chip{box-shadow: 0 0 30px #fff; border: 3px solid #fff;}
-#gamePage { display: none; }
+#gamePage { display: none; flex:1;} section{flex:1;}
 .room-card{padding:24px;margin:10px auto;border-radius:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);}
 input, .btn{width:100%;height:54px;border-radius:16px;font-size:16px;margin-top:10px;}
 input{background:rgba(0,0,0,.5);color:white;text-align:center;border:1px solid rgba(255,255,255,.2);}
@@ -66,6 +66,21 @@ input{background:rgba(0,0,0,.5);color:white;text-align:center;border:1px solid r
     <button id="restartBtn" class="btn" style="display:none;margin-top:20px;" onclick="ws.send(JSON.stringify({action:'restart'}))">Play Again</button>
     <a href="/connect4" class="back">← Leave Room</a>
   </section>
+
+  <!-- ADSTERRA BANNER -->
+  <div style="margin-top: 25px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
+      <script>
+        atOptions = {
+          'key' : '984b718454fd5915707cd8199344d0e0',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+  </div>
+
 </main>
 <script>
 const ws = new WebSocket(`${window.location.protocol==="https:"?"wss:":"ws:"}//${window.location.host}/ws/connect4`);
