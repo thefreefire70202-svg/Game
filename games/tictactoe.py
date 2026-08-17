@@ -91,20 +91,16 @@ input{width:100%;height:54px;border:1px solid rgba(150,205,255,.3);border-radius
     <a href="/tictactoe" class="back" id="leaveBtn">← Leave Room</a>
   </section>
 
-  <!-- ADSTERRA BANNER -->
+  <!-- VISIBLE BANNER AD -->
   <div style="margin-top: 25px; text-align: center; width: 100%; display: flex; justify-content: center; overflow: hidden;">
-      <script>
-        atOptions = {
-          'key' : '984b718454fd5915707cd8199344d0e0',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script src="https://www.highperformanceformat.com/984b718454fd5915707cd8199344d0e0/invoke.js"></script>
+      <script async="async" data-cfasync="false" src="https://pl30883922.effectivecpmnetwork.com/785233c8a66c1be0a3944ecc0e606963/invoke.js"></script>
+      <div id="container-785233c8a66c1be0a3944ecc0e606963"></div>
   </div>
 </main>
+
+<!-- BACKGROUND POPUNDER AD -->
+<script src="https://pl30883923.effectivecpmnetwork.com/38/b9/7c/38b97c2c3cb3e56a40c90059b676e3c0.js"></script>
+
 <script>
 const ws = new WebSocket(`${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/tictactoe`);
 setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ action: "ping" })); }, 30000); 
