@@ -21,15 +21,18 @@ def simulate(players: int = 5, matches: int = 1, seed: int | None = None) -> dic
     for match_no in range(1, matches + 1):
         rng.shuffle(roster)
         winner = rng.choice(roster)
+        awarded = {}
         for p in roster:
             p.matches += 1
             if p is winner:
                 p.wins += 1
-                p.simulated_points += rng.randint(8, 15)
+                points = rng.randint(8, 15)
             else:
-                p.simulated_points += rng.randint(1, 5)
+                points = rng.randint(1, 5)
+            p.simulated_points += points
+            awarded[p.player_id] = points
         match_rows.append({"match": match_no, "winner": winner.player_id,
-                           "simulated_points_awarded": winner.simulated_points})
+                           "points_awarded": awarded})
     return {"mode": "simulation", "players": players, "matches": matches,
             "total_simulated_points": sum(p.simulated_points for p in roster),
             "roster": [asdict(p) for p in roster], "match_log": match_rows,
