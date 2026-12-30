@@ -1,0 +1,1 @@
+"""GuildBot local engine."""
