@@ -32,7 +32,7 @@ See [android/README.md](android/README.md) for the Chaquopy integration scaffold
 ## Project layout
 - `engine/`: storage, orchestration and simulation
 - `termux/`: phone launcher
-- `android/`: Kotlin/Chaquopy starter
+- `android/`: Chaquopy integration notes (Android app source not yet scaffolded)
 - `tests/`: offline tests
 
 No real-game integration is included until a documented, authorized API is identified.
