@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guildbot-local"
+version = "0.1.0"
+description = "Local account/session manager and game simulation engine"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+guildbot = "engine.cli:main"
+
+[tool.setuptools]
+packages = ["engine"]
